@@ -7,12 +7,14 @@
  */
 
 const TASKS_STORAGE_KEY = "bolivar_focus_hub_tasks";
+const STATS_STORAGE_KEY = "bolivar_focus_hub_stats";
+const THEME_STORAGE_KEY = "bolivar_focus_hub_theme";
 
 const TIMER_MODES = {
-  "deep-focus": { label: "Deep Focus", durationSeconds: 25 * 60 },
-  "short-break": { label: "Short Break", durationSeconds: 5 * 60 },
-  "long-break": { label: "Long Break", durationSeconds: 15 * 60 },
-  "quick-demo": { label: "Quick Demo", durationSeconds: 10 },
+  "deep-focus": { label: "Deep Focus", durationSeconds: 25 * 60, countsAsStudy: true },
+  "short-break": { label: "Short Break", durationSeconds: 5 * 60, countsAsStudy: false },
+  "long-break": { label: "Long Break", durationSeconds: 15 * 60, countsAsStudy: false },
+  "quick-demo": { label: "Quick Demo", durationSeconds: 10, countsAsStudy: true },
 };
 
 const state = {
@@ -22,6 +24,11 @@ const state = {
   timerId: null,
   audioCtx: null,
   tasks: [],
+  stats: {
+    date: "",
+    completedSessions: 0,
+    studiedSecondsToday: 0,
+  },
 };
 
 function formatTime(totalSeconds) {
@@ -141,6 +148,7 @@ function initTimer(elements) {
         stopInterval();
         updateTimerView(elements, `${modeLabel} complete!`);
         playCompletionAlert();
+        recordCompletedSession(elements, TIMER_MODES[state.currentMode]);
       }
     }, 1000);
   });
@@ -255,6 +263,87 @@ function initTaskList(elements) {
   });
 }
 
+function getTodayDateKey() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function loadStats() {
+  const today = getTodayDateKey();
+  const fallback = { date: today, completedSessions: 0, studiedSecondsToday: 0 };
+
+  try {
+    const raw = localStorage.getItem(STATS_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.date !== today) return fallback;
+    return {
+      date: today,
+      completedSessions: Number(parsed.completedSessions) || 0,
+      studiedSecondsToday: Number(parsed.studiedSecondsToday) || 0,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function saveStats() {
+  try {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(state.stats));
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
+
+function renderStats(elements) {
+  const { completedSessionsEl, totalMinutesEl } = elements;
+  completedSessionsEl.textContent = String(state.stats.completedSessions);
+  totalMinutesEl.textContent = String(Math.floor(state.stats.studiedSecondsToday / 60));
+}
+
+function recordCompletedSession(elements, mode) {
+  if (!mode || !mode.countsAsStudy) return;
+  const today = getTodayDateKey();
+  if (state.stats.date !== today) {
+    state.stats = { date: today, completedSessions: 0, studiedSecondsToday: 0 };
+  }
+  state.stats.completedSessions += 1;
+  state.stats.studiedSecondsToday += mode.durationSeconds;
+  saveStats();
+  renderStats(elements);
+}
+
+function initTheme(themeToggleBtn) {
+  const applyTheme = (theme) => {
+    const isDark = theme === "dark";
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeToggleBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+    themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+  };
+
+  let savedTheme = "light";
+  try {
+    savedTheme = localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    savedTheme = "light";
+  }
+
+  applyTheme(savedTheme);
+
+  themeToggleBtn.addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Ignore storage errors
+    }
+  });
+}
+
 function initFocusHub() {
   const elements = {
     timerDisplay: document.getElementById("timer-display"),
@@ -269,8 +358,14 @@ function initFocusHub() {
     taskInput: document.getElementById("task-input"),
     taskSubject: document.getElementById("task-subject"),
     taskList: document.getElementById("task-list"),
+    completedSessionsEl: document.getElementById("completed-sessions-count"),
+    totalMinutesEl: document.getElementById("total-minutes-today"),
+    themeToggleBtn: document.getElementById("theme-toggle-btn"),
   };
 
+  state.stats = loadStats();
+  renderStats(elements);
+  initTheme(elements.themeToggleBtn);
   initTimer(elements);
   initTaskList(elements);
 }

@@ -13,8 +13,13 @@
       <h1>Bolívar Study &amp; Focus Hub</h1>
       <p class="hub-subtitle">Structured focus sessions, study tasks, and session notes</p>
     </div>
-    <div class="hub-status" aria-live="polite">
-      <span id="session-status">Ready to focus</span>
+    <div class="header-actions">
+      <div class="hub-status" aria-live="polite">
+        <span id="session-status">Ready to focus</span>
+      </div>
+      <button type="button" id="theme-toggle-btn" class="btn" aria-pressed="false">
+        Dark Mode
+      </button>
     </div>
   </header>
 
@@ -79,10 +84,24 @@
         placeholder="Jot down key takeaways, questions, or next steps..."
       ></textarea>
     </section>
+
+    <section class="hub-card" id="study-stats-section" aria-labelledby="stats-heading">
+      <h2 id="stats-heading">Study Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-value" id="completed-sessions-count">0</span>
+          <span class="stat-label">Completed Sessions</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value" id="total-minutes-today">0</span>
+          <span class="stat-label">Total Minutes Studied Today</span>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="hub-footer">
-    <p>Bolívar Study &amp; Focus Hub &middot; V1</p>
+    <p>Bolívar Study &amp; Focus Hub &middot; V4</p>
   </footer>
 </body>
 </html>
