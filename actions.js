@@ -6,6 +6,8 @@
  * and study task list management.
  */
 
+const TASKS_STORAGE_KEY = "bolivar_focus_hub_tasks";
+
 const TIMER_MODES = {
   "deep-focus": { label: "Deep Focus", durationSeconds: 25 * 60 },
   "short-break": { label: "Short Break", durationSeconds: 5 * 60 },
@@ -19,6 +21,7 @@ const state = {
   remainingSeconds: TIMER_MODES["deep-focus"].durationSeconds,
   timerId: null,
   audioCtx: null,
+  tasks: [],
 };
 
 function formatTime(totalSeconds) {
@@ -157,31 +160,96 @@ function initTimer(elements) {
   selectMode("deep-focus");
 }
 
-function initTaskList(elements) {
-  const { taskForm, taskInput, taskList } = elements;
+function loadTasks() {
+  try {
+    const raw = localStorage.getItem(TASKS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
-  taskForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const text = taskInput.value.trim();
-    if (!text) return;
+function saveTasks() {
+  try {
+    localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(state.tasks));
+  } catch {
+    // Ignore storage quota or private browsing errors
+  }
+}
 
+function renderTasks(taskList) {
+  taskList.innerHTML = "";
+
+  state.tasks.forEach((task) => {
     const item = document.createElement("li");
-    item.className = "task-item";
+    item.className = `task-item${task.completed ? " completed" : ""}`;
+
+    const main = document.createElement("div");
+    main.className = "task-main";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "task-checkbox";
+    checkbox.checked = Boolean(task.completed);
+    checkbox.setAttribute("aria-label", `Mark "${task.title}" as completed`);
+
+    const toggleCompleted = () => {
+      task.completed = !task.completed;
+      saveTasks();
+      renderTasks(taskList);
+    };
+
+    checkbox.addEventListener("change", toggleCompleted);
+
+    const badge = document.createElement("span");
+    badge.className = "subject-badge";
+    badge.dataset.subject = task.subject;
+    badge.textContent = task.subject;
 
     const label = document.createElement("span");
-    label.textContent = text;
-    label.addEventListener("click", () => {
-      item.classList.toggle("completed");
-    });
+    label.className = "task-title";
+    label.textContent = task.title;
+    label.addEventListener("click", toggleCompleted);
+
+    main.append(checkbox, badge, label);
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.className = "btn";
     removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", () => item.remove());
+    removeBtn.addEventListener("click", () => {
+      state.tasks = state.tasks.filter((t) => t.id !== task.id);
+      saveTasks();
+      renderTasks(taskList);
+    });
 
-    item.append(label, removeBtn);
+    item.append(main, removeBtn);
     taskList.appendChild(item);
+  });
+}
+
+function initTaskList(elements) {
+  const { taskForm, taskInput, taskSubject, taskList } = elements;
+
+  state.tasks = loadTasks();
+  renderTasks(taskList);
+
+  taskForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const title = taskInput.value.trim();
+    if (!title) return;
+
+    state.tasks.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      title,
+      subject: taskSubject.value || "Math",
+      completed: false,
+    });
+
+    saveTasks();
+    renderTasks(taskList);
     taskInput.value = "";
     taskInput.focus();
   });
@@ -199,6 +267,7 @@ function initFocusHub() {
     modeButtons: Array.from(document.querySelectorAll(".mode-btn")),
     taskForm: document.getElementById("task-form"),
     taskInput: document.getElementById("task-input"),
+    taskSubject: document.getElementById("task-subject"),
     taskList: document.getElementById("task-list"),
   };
 

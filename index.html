@@ -47,16 +47,24 @@
     </section>
 
     <section class="hub-card" id="study-tasks-section" aria-labelledby="tasks-heading">
-      <h2 id="tasks-heading">Study Tasks</h2>
+      <h2 id="tasks-heading">Academic Task List</h2>
       <form id="task-form" class="task-form">
-        <label for="task-input" class="visually-hidden">New study task</label>
+        <label for="task-input" class="visually-hidden">New academic task</label>
         <input
           type="text"
           id="task-input"
-          placeholder="Add a study task..."
+          placeholder="Add an academic task..."
           autocomplete="off"
           required
         />
+        <label for="task-subject" class="visually-hidden">Subject</label>
+        <select id="task-subject" aria-label="Subject">
+          <option value="Math">Math</option>
+          <option value="Science">Science</option>
+          <option value="English">English</option>
+          <option value="History">History</option>
+          <option value="AI">AI</option>
+        </select>
         <button type="submit" class="btn btn-primary">Add</button>
       </form>
       <ul id="task-list" class="task-list"></ul>
