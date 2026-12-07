@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bolívar Study &amp; Focus Hub</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="actions.js" defer></script>
+</head>
+<body>
+  <header class="hub-header">
+    <div class="hub-brand">
+      <h1>Bolívar Study &amp; Focus Hub</h1>
+      <p class="hub-subtitle">Structured focus sessions, study tasks, and session notes</p>
+    </div>
+    <div class="hub-status" aria-live="polite">
+      <span id="session-status">Ready to focus</span>
+    </div>
+  </header>
+
+  <main class="hub-layout">
+    <section class="hub-card" id="focus-timer-section" aria-labelledby="timer-heading">
+      <h2 id="timer-heading">Focus Timer</h2>
+      <div class="timer-display" id="timer-display">25:00</div>
+      <div class="timer-controls">
+        <button type="button" id="start-timer-btn" class="btn btn-primary">Start</button>
+        <button type="button" id="pause-timer-btn" class="btn">Pause</button>
+        <button type="button" id="reset-timer-btn" class="btn">Reset</button>
+      </div>
+    </section>
+
+    <section class="hub-card" id="study-tasks-section" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Study Tasks</h2>
+      <form id="task-form" class="task-form">
+        <label for="task-input" class="visually-hidden">New study task</label>
+        <input
+          type="text"
+          id="task-input"
+          placeholder="Add a study task..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary">Add</button>
+      </form>
+      <ul id="task-list" class="task-list"></ul>
+    </section>
+
+    <section class="hub-card" id="session-notes-section" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">Session Notes</h2>
+      <label for="session-notes" class="visually-hidden">Session notes</label>
+      <textarea
+        id="session-notes"
+        rows="8"
+        placeholder="Jot down key takeaways, questions, or next steps..."
+      ></textarea>
+    </section>
+  </main>
+
+  <footer class="hub-footer">
+    <p>Bolívar Study &amp; Focus Hub &middot; V1</p>
+  </footer>
+</body>
+</html>
