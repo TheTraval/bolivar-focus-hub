@@ -21,7 +21,24 @@
   <main class="hub-layout">
     <section class="hub-card" id="focus-timer-section" aria-labelledby="timer-heading">
       <h2 id="timer-heading">Focus Timer</h2>
+      <div class="mode-selector" role="group" aria-label="Timer modes">
+        <button type="button" class="btn mode-btn active" data-mode="deep-focus">Deep Focus (25m)</button>
+        <button type="button" class="btn mode-btn" data-mode="short-break">Short Break (5m)</button>
+        <button type="button" class="btn mode-btn" data-mode="long-break">Long Break (15m)</button>
+        <button type="button" class="btn mode-btn" data-mode="quick-demo">Quick Demo (10s)</button>
+      </div>
       <div class="timer-display" id="timer-display">25:00</div>
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Timer progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        id="timer-progress-track"
+      >
+        <div class="progress-fill" id="timer-progress-fill"></div>
+      </div>
       <div class="timer-controls">
         <button type="button" id="start-timer-btn" class="btn btn-primary">Start</button>
         <button type="button" id="pause-timer-btn" class="btn">Pause</button>
